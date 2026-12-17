@@ -14,7 +14,7 @@ import { router } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { Cores } from "@/constants/theme";
 import { useAuth } from "../../context/AuthContext";
-import { PERFIL_LABEL, PERFIS_ADMIN, temPerfil, trocarSenha } from "../../services/auth/auth";
+import { PERFIL_LABEL, PERFIS_ADMIN, temPerfil, trocarSenha, veAsDuasAreas } from "../../services/auth/auth";
 import { getServosById } from "../../services/servos/servos";
 import DadosServoModal, { ServoComDados } from "../servo/DadosServoModal";
 import { authStyles as styles } from "../login/Login.styles";
@@ -172,6 +172,9 @@ export default function ContaScreen() {
             </View>
           ) : (
             <View style={[styles.card, { paddingVertical: 4 }]}>
+              {veAsDuasAreas(usuario) && (
+                <Acao icone="swap-horizontal-outline" texto="Ver a área do apostolado" onPress={() => router.replace("/apostolado")} />
+              )}
               {temPerfil(usuario, ["administrador"]) && (
                 <Acao icone="people-outline" texto="Gerenciar usuários" onPress={() => router.push("/usuarios")} />
               )}

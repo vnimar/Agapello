@@ -186,9 +186,14 @@ _so_discipulado = HTTPException(
 )
 
 
+def ve_discipulado(usuario: UsuarioLogado) -> bool:
+    """Cada um só vê a própria área, menos o administrador, que vê as duas mesmo depois de subir."""
+    return usuario.area != "apostolado" or usuario.tem("administrador")
+
+
 def exigir_discipulado(usuario: UsuarioLogado = Depends(get_current_user)) -> UsuarioLogado:
-    """Exige login de alguém do discipulado (tudo o que o app tem hoje é do discipulado)."""
-    if usuario.area == "apostolado":
+    """Exige login de quem vê o discipulado (tudo o que o app tem hoje é do discipulado)."""
+    if not ve_discipulado(usuario):
         raise _so_discipulado
     return usuario
 
@@ -226,7 +231,7 @@ def exigir_perfil(*perfis: PerfilType):
                 raise _credenciais_invalidas
             logger.warning("Chamada sem login: %s %s", request.method, request.url.path)
             return None
-        if usuario.area == "apostolado":
+        if not ve_discipulado(usuario):
             raise _so_discipulado
         if perfis and not usuario.tem(*perfis):
             raise HTTPException(

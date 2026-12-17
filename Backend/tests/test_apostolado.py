@@ -136,6 +136,24 @@ def test_quem_esta_no_apostolado_nao_ve_o_discipulado(client, headers, usuarios,
         assert "apostolado" in resposta.json()["detail"]
 
 
+def test_administrador_que_subiu_continua_vendo_o_discipulado(client, headers, usuarios):
+    with get_connection() as conn, conn.cursor() as cursor:
+        # O admin do seed pode não ter servo: liga a um só durante o teste
+        cursor.execute("UPDATE usuario SET id_servo = %s WHERE id_usuario = %s",
+                       (id_do_servo("Teste Servo 3"), usuarios["admin"][0]))
+        cursor.execute("UPDATE servo SET area = 'apostolado' WHERE nome = 'Teste Servo 3'")
+    try:
+        me = client.get("/auth/me", headers=headers("admin")).json()
+        assert me["area"] == "apostolado" and "administrador" in me["perfis"]
+        # Uma rota de cada tipo de permissão: login, discipulado, coordenação e administrador
+        for rota in ("/missao/", "/quadrante", "/frequencia/servos", "/servos/apostolado"):
+            assert client.get(rota, headers=headers("admin")).status_code == 200, rota
+    finally:
+        with get_connection() as conn, conn.cursor() as cursor:
+            cursor.execute("UPDATE usuario SET id_servo = %s WHERE id_usuario = %s",
+                           (usuarios["admin"][1], usuarios["admin"][0]))
+
+
 def test_ano_atual_so_em_janeiro(client, headers, monkeypatch):
     from resources.routers import servos_router
     monkeypatch.setattr(servos_router, "_hoje", lambda: date(ANO - 1, 11, 18))

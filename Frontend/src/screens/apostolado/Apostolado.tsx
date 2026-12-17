@@ -6,9 +6,10 @@ import { Ionicons } from "@expo/vector-icons";
 
 import { CoresApostolado as C } from "@/constants/theme";
 import { useAuth } from "../../context/AuthContext";
+import { veAsDuasAreas } from "../../services/auth/auth";
 
 // Área do apostolado (vermelha). Quem subiu para o apostolado não vê nada do
-// discipulado; a área completa (calendário, chamada, pastas) vem em 2027,
+// discipulado, menos o administrador, que alterna entre as duas; a área completa (calendário, chamada, pastas) vem em 2027,
 // quando as regras estiverem definidas.
 
 export const VERMELHO_APOSTOLADO = C.primaria;
@@ -16,6 +17,8 @@ export const VERMELHO_APOSTOLADO = C.primaria;
 export default function ApostoladoScreen() {
   const { usuario, sair } = useAuth();
   const nome = usuario?.apelido || usuario?.nome?.split(" ")[0] || "";
+
+  const irParaDiscipulado = () => (router.canGoBack() ? router.back() : router.replace("/"));
 
   const confirmarSair = () =>
     Alert.alert("Sair da conta?", "", [
@@ -38,6 +41,13 @@ export default function ApostoladoScreen() {
           </Text>
         </View>
       </View>
+
+      {veAsDuasAreas(usuario) && (
+        <TouchableOpacity style={styles.trocarArea} onPress={irParaDiscipulado}>
+          <Ionicons name="swap-horizontal-outline" size={20} color={VERMELHO_APOSTOLADO} />
+          <Text style={styles.trocarAreaTexto}>Ver a área do discipulado</Text>
+        </TouchableOpacity>
+      )}
 
       <TouchableOpacity style={styles.sair} onPress={confirmarSair}>
         <Text style={styles.sairTexto}>Sair da conta</Text>
@@ -89,6 +99,21 @@ const styles = StyleSheet.create({
     lineHeight: 22,
     color: C.textoSuave,
     textAlign: "center",
+  },
+  trocarArea: {
+    flexDirection: "row",
+    justifyContent: "center",
+    alignItems: "center",
+    gap: 8,
+    backgroundColor: C.card,
+    borderRadius: 12,
+    paddingVertical: 14,
+    marginBottom: 12,
+  },
+  trocarAreaTexto: {
+    color: VERMELHO_APOSTOLADO,
+    fontSize: 16,
+    fontWeight: "600",
   },
   sair: {
     borderWidth: 1.5,

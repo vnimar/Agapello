@@ -6,6 +6,7 @@ import { HapticTab } from '@/components/haptic-tab';
 import { IconSymbol } from '@/components/ui/icon-symbol';
 import { Cores } from '@/constants/theme';
 import { useAuth } from '@/src/context/AuthContext';
+import { veAsDuasAreas } from '@/src/services/auth/auth';
 
 
 export default function TabLayout() {
@@ -31,8 +32,8 @@ export default function TabLayout() {
     return <Redirect href="/trocar-senha" />;
   }
 
-  // Quem está no apostolado não vê nada do discipulado
-  if (usuario?.area === "apostolado") {
+  // Quem está no apostolado não vê nada do discipulado, menos o administrador
+  if (usuario?.area === "apostolado" && !veAsDuasAreas(usuario)) {
     return <Redirect href="/apostolado" />;
   }
 
