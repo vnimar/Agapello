@@ -1,12 +1,15 @@
 """
 Virada do ano: as pastas importadas em dezembro passam a valer em 1º de janeiro.
 
-  servo Aguardando com pasta no Pós  → Ativo (o cursista fica 'promovido')
-  servo Aguardando sem pasta no Pós  → apagado (o cursista deixa o movimento)
+  servo Aguardando com pasta no ano  → Ativo (o cursista fica 'promovido')
+  servo Aguardando sem pasta no ano  → apagado (o cursista deixa o movimento)
   cursista do ano anterior sem pasta → 'concluido'
   marcado para subir ao apostolado   → área do apostolado (não é inativado)
-  servo Ativo sem pasta no Pós       → Inativo ("Sem pasta em <ano>"), a não ser
+  servo Ativo sem pasta no ano       → Inativo ("Sem pasta em <ano>"), a não ser
                                        que tenha exceção no ano (servo_excecao_sem_pasta)
+
+"Com pasta" = qualquer pasta no ano, no Encontro OU no Pós-Encontro. Quem tem só
+uma das duas não sai: a prévia da importação só alerta (falta_pos / falta_encontro).
 
 Roda sozinha uma vez por ano (tabela virada_ano), na primeira requisição do dia
 em que já houver pastas do ano importadas. A importação das pastas do ano em
@@ -38,7 +41,7 @@ def aplicar_virada(cursor, ano: int, forcar: bool = False, registrado_por: Optio
         return False  # já virou
 
     # Só os Aguardando do cursista do ano anterior (os do ano seguinte esperam a vez deles)
-    com_pasta = "EXISTS (SELECT 1 FROM servo_pasta sp WHERE sp.id_servo = s.id_servo AND sp.ano = %s AND sp.momento = 'pos')"
+    com_pasta = "EXISTS (SELECT 1 FROM servo_pasta sp WHERE sp.id_servo = s.id_servo AND sp.ano = %s)"
     cursor.execute(f"""
         UPDATE servo s SET status = 'Ativo'
         FROM cursista c

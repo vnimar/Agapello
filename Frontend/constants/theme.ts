@@ -28,3 +28,13 @@ export const Cores = {
   aviso: '#854F0B',
   avisoFundo: '#FAEEDA',
 };
+
+// Área do apostolado (vermelha): mesma estrutura de nomes da paleta Cores
+export const CoresApostolado = {
+  primaria: '#B3261E',
+  sobrePrimaria: '#FFFFFF',
+  sobrePrimariaSuave: '#FFE3E0',
+  card: '#FFFFFF',
+  texto: '#2B0B09',
+  textoSuave: '#5C2B27',
+};

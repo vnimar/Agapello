@@ -227,8 +227,10 @@ export default function ImportarPastasScreen() {
               </View>
             )}
 
-            {/* Pasta só no Encontro não conta: sem a do Pós, sai na virada */}
-            <Lista titulo="Falta pasta no Pós-Encontro (sem ela, sai na virada)" nomes={previa.falta_pos}
+            {/* Pasta só num dos momentos: continua no movimento, mas a planilha deve estar incompleta */}
+            <Lista titulo="Falta pasta no Pós-Encontro" nomes={previa.falta_pos}
+                   caixa={styles.caixaAviso} texto={styles.avisoText} />
+            <Lista titulo="Falta pasta no Encontro" nomes={previa.falta_encontro}
                    caixa={styles.caixaAviso} texto={styles.avisoText} />
 
             {previa.avisos.length > 0 && (
@@ -242,7 +244,7 @@ export default function ImportarPastasScreen() {
                    nomes={previa.promovidos} caixa={styles.caixaNovo} texto={styles.novoText} />
             <Lista titulo="Cursistas sem pasta: deixam o movimento" nomes={previa.cursistas_sem_pasta}
                    caixa={styles.caixaNeutra} texto={styles.neutroText} />
-            <Lista titulo="Servos sem pasta no Pós-Encontro: ficam inativos" nomes={previa.servos_sem_pasta}
+            <Lista titulo="Servos sem nenhuma pasta: ficam inativos" nomes={previa.servos_sem_pasta}
                    caixa={styles.caixaNeutra} texto={styles.neutroText} />
             <Lista titulo="Sem pasta, mas continuam ativos (exceção)" nomes={previa.continuam_ativos}
                    caixa={styles.caixaNeutra} texto={styles.neutroText} />

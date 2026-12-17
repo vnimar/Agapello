@@ -503,11 +503,29 @@ def test_excecao_so_admin_e_coordenacao_geral(client, headers, sem_excecoes):
         assert r.status_code == 403, login
 
 
-def test_alerta_quem_so_tem_pasta_no_encontro(client, admin):
-    # Cozinha só existe no Encontro: sem pasta no Pós, a pessoa sairia na virada
+def test_alerta_quem_so_tem_pasta_num_momento(client, admin):
+    # Pasta só no Encontro (Cozinha) ou só no Pós: continua no movimento, mas gera alerta
     corpo = enviar(client, admin, planilha([
         {"funcao": "Música", "e": 1, "p": 1, "pc": ["Teste Servo 1"]},
         {"funcao": "Cozinha", "e": 1, "ec": ["Teste Servo 2"], "em": ["Teste Servo 1"]},
     ])).json()
     assert corpo["falta_pos"] == ["Teste Servo 2: só tem Cozinha no Encontro"], corpo["falta_pos"]
-    assert "Teste Servo 2" in corpo["servos_sem_pasta"]
+    assert "Teste Servo 2" not in corpo["servos_sem_pasta"]
+    assert corpo["falta_encontro"] == [], corpo["falta_encontro"]
+
+
+def test_numero_da_pasta_com_decimal():
+    # O Google Planilhas grava o número como 22.0; sobrava "0 Espiritualidade e Intercessão"
+    import re
+    import zipfile
+    origem = zipfile.ZipFile(io.BytesIO(planilha([
+        {"funcao": "Espiritualidade e Intercessão", "p": 1, "pm": ["Teste Servo 1"]}])))
+    destino = io.BytesIO()
+    with zipfile.ZipFile(destino, "w") as saida:
+        for nome in origem.namelist():
+            dados = origem.read(nome)
+            if nome.endswith("sheet1.xml"):
+                dados, trocas = re.subn(rb'(<c r="A4"[^>]*><v>1)(</v>)', rb"\1.0\2", dados)
+                assert trocas == 1
+            saida.writestr(nome, dados)
+    assert [p.funcao for p in ler_planilha(destino.getvalue())] == ["Espiritualidade e Intercessão"]

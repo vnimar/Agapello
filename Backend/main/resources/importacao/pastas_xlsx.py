@@ -55,6 +55,9 @@ def normalizar(texto: str) -> str:
 
 
 def _texto(valor) -> str:
+    # O Google Planilhas grava o número da pasta como 22.0: sem isto sobra "0 Nome da pasta"
+    if isinstance(valor, float) and valor.is_integer():
+        valor = int(valor)
     return str(valor).strip() if valor is not None else ""
 
 

@@ -299,22 +299,25 @@ def importar_pastas(
                     erros.append(f"{nome_servo[id_servo]} — {nome_pasta[id_pasta]} ({NOME_MOMENTO[momento]}): "
                                  f"{motivo}")
 
-            # Pasta só no Encontro (ex.: Cozinha) não conta: sem pasta no Pós, o servo
-            # fica inativo e o cursista deixa o movimento. Alerta para completar a planilha.
-            cursor.execute("""
-                SELECT s.nome, s.apelido, string_agg(DISTINCT p.nome, ', ' ORDER BY p.nome)
-                FROM servo_pasta sp JOIN servo s USING (id_servo) JOIN pasta p USING (id_pasta)
-                WHERE sp.ano = %s AND sp.momento = 'encontro'
-                  AND NOT EXISTS (SELECT 1 FROM servo_pasta x
-                                  WHERE x.id_servo = sp.id_servo AND x.ano = %s AND x.momento = 'pos')
-                GROUP BY s.id_servo, s.nome, s.apelido
-                ORDER BY COALESCE(s.apelido, s.nome), s.nome
-            """, (ano, ano))
-            falta_pos = [f"{com_apelido(n, a)}: só tem {pastas} no Encontro"
-                         for n, a, pastas in cursor.fetchall()]
+            # Quem tem pasta só num dos momentos continua no movimento (qualquer pasta
+            # conta na virada), mas a planilha provavelmente está incompleta: alerta.
+            def so_num_momento(tem: str, falta: str) -> list[str]:
+                cursor.execute("""
+                    SELECT s.nome, s.apelido, string_agg(DISTINCT p.nome, ', ' ORDER BY p.nome)
+                    FROM servo_pasta sp JOIN servo s USING (id_servo) JOIN pasta p USING (id_pasta)
+                    WHERE sp.ano = %s AND sp.momento = %s
+                      AND NOT EXISTS (SELECT 1 FROM servo_pasta x
+                                      WHERE x.id_servo = sp.id_servo AND x.ano = %s AND x.momento = %s)
+                    GROUP BY s.id_servo, s.nome, s.apelido
+                    ORDER BY COALESCE(s.apelido, s.nome), s.nome
+                """, (ano, tem, ano, falta))
+                return [f"{com_apelido(n, a)}: só tem {pastas} no {NOME_MOMENTO[tem]}"
+                        for n, a, pastas in cursor.fetchall()]
+            falta_pos = so_num_momento("encontro", "pos")
+            falta_encontro = so_num_momento("pos", "encontro")
 
-            # O que a virada do ano vai fazer (ver resources/virada.py)
-            tem_pos = "EXISTS (SELECT 1 FROM servo_pasta sp WHERE sp.id_servo = s.id_servo AND sp.ano = %s AND sp.momento = 'pos')"
+            # O que a virada do ano vai fazer (ver resources/virada.py): qualquer pasta no ano conta
+            tem_pos = "EXISTS (SELECT 1 FROM servo_pasta sp WHERE sp.id_servo = s.id_servo AND sp.ano = %s)"
             cursor.execute(f"""
                 SELECT s.nome, s.apelido, s.sobe_apostolado_em IS NOT DISTINCT FROM %s, e.motivo FROM servo s
                 LEFT JOIN servo_excecao_sem_pasta e ON e.id_servo = s.id_servo AND e.ano = %s
@@ -389,12 +392,13 @@ def importar_pastas(
         pastas=resultado, erros=erros, avisos=avisos,
         promovidos=promovidos, cursistas_sem_pasta=cursistas_sem_pasta, servos_sem_pasta=servos_sem_pasta,
         sobem_apostolado=sobem_apostolado, continuam_ativos=continuam_ativos, falta_pos=falta_pos,
+        falta_encontro=falta_encontro,
     )
 
 
 # ── Exceção: servo sem pasta que continua ativo ──────────────────────────────
 #
-# Depois de gravar as pastas do ano, quem ficou sem pasta no Pós-Encontro seria
+# Depois de gravar as pastas do ano, quem ficou sem nenhuma pasta seria
 # inativado na virada. O administrador ou a coordenação geral marca quem continua
 # ativo, com o motivo. Vale só para aquele ano (servo_excecao_sem_pasta, migration 025).
 
@@ -405,7 +409,7 @@ def _anos_permitidos() -> tuple[int, int]:
 
 @router.get("/sem-pasta", response_model=ServosSemPasta)
 def listar_servos_sem_pasta(ano: Optional[int] = None):
-    """Servos ativos do discipulado sem pasta no Pós-Encontro de `ano`, com a exceção de cada um."""
+    """Servos ativos do discipulado sem nenhuma pasta em `ano`, com a exceção de cada um."""
     ano = ano or _anos_permitidos()[1]
     if ano not in _anos_permitidos():
         raise HTTPException(status_code=422, detail="Só dá para ver o ano atual ou o seguinte.")
@@ -421,7 +425,7 @@ def listar_servos_sem_pasta(ano: Optional[int] = None):
                     WHERE s.status = 'Ativo' AND s.area = 'discipulado'
                       AND s.sobe_apostolado_em IS DISTINCT FROM %s
                       AND NOT EXISTS (SELECT 1 FROM servo_pasta sp
-                                      WHERE sp.id_servo = s.id_servo AND sp.ano = %s AND sp.momento = 'pos')
+                                      WHERE sp.id_servo = s.id_servo AND sp.ano = %s)
                     ORDER BY COALESCE(s.apelido, s.nome), s.nome
                 """, (ano, ano, ano))
                 servos = cursor.fetchall()

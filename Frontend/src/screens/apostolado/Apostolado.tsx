@@ -4,13 +4,14 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { router } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 
+import { CoresApostolado as C } from "@/constants/theme";
 import { useAuth } from "../../context/AuthContext";
 
 // Área do apostolado (vermelha). Quem subiu para o apostolado não vê nada do
 // discipulado; a área completa (calendário, chamada, pastas) vem em 2027,
 // quando as regras estiverem definidas.
 
-export const VERMELHO_APOSTOLADO = "#B3261E";
+export const VERMELHO_APOSTOLADO = C.primaria;
 
 export default function ApostoladoScreen() {
   const { usuario, sair } = useAuth();
@@ -48,7 +49,7 @@ export default function ApostoladoScreen() {
 const styles = StyleSheet.create({
   tela: {
     flex: 1,
-    backgroundColor: VERMELHO_APOSTOLADO,
+    backgroundColor: C.primaria,
     padding: 24,
   },
   conteudo: {
@@ -60,18 +61,18 @@ const styles = StyleSheet.create({
   marca: {
     fontSize: 28,
     fontWeight: "800",
-    color: "#FFFFFF",
+    color: C.sobrePrimaria,
   },
   area: {
     fontSize: 16,
     fontWeight: "600",
-    color: "#FFE3E0",
+    color: C.sobrePrimariaSuave,
     letterSpacing: 2,
     textTransform: "uppercase",
     marginBottom: 24,
   },
   card: {
-    backgroundColor: "#FFFFFF",
+    backgroundColor: C.card,
     borderRadius: 16,
     padding: 24,
     alignItems: "center",
@@ -81,23 +82,23 @@ const styles = StyleSheet.create({
   ola: {
     fontSize: 20,
     fontWeight: "700",
-    color: "#2B0B09",
+    color: C.texto,
   },
   texto: {
     fontSize: 15,
     lineHeight: 22,
-    color: "#5C2B27",
+    color: C.textoSuave,
     textAlign: "center",
   },
   sair: {
     borderWidth: 1.5,
-    borderColor: "#FFFFFF",
+    borderColor: C.sobrePrimaria,
     borderRadius: 12,
     paddingVertical: 14,
     alignItems: "center",
   },
   sairTexto: {
-    color: "#FFFFFF",
+    color: C.sobrePrimaria,
     fontSize: 16,
     fontWeight: "600",
   },

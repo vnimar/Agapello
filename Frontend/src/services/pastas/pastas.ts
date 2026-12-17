@@ -46,6 +46,7 @@ export interface ImportacaoPastas {
   sobem_apostolado?: string[];   // marcados para subir: sem pasta, mas não saem
   continuam_ativos?: string[];   // sem pasta, com exceção no ano ("Nome: motivo")
   falta_pos?: string[];          // pasta só no Encontro: falta a do Pós
+  falta_encontro?: string[];     // pasta só no Pós: falta a do Encontro
 }
 
 export interface ArquivoEscolhido {

@@ -11,7 +11,7 @@ import { useAuth } from "../../context/AuthContext";
 import { getServosSemPasta, marcarExcecoesSemPasta, ServosSemPasta } from "../../services/pastas/pastas";
 import { styles as base } from "./ImportarPastas.styles";
 
-// Exceção da virada: servo ativo sem pasta no Pós-Encontro do ano fica inativo
+// Exceção da virada: servo ativo sem nenhuma pasta no ano fica inativo
 // em 1º de janeiro, a não ser que o administrador ou a coordenação geral marque
 // que ele continua ativo, com o motivo. Vale só para aquele ano: se no ano
 // seguinte ficar sem pasta de novo, volta a aparecer aqui.
@@ -105,7 +105,7 @@ export default function ServosSemPastaScreen() {
       ) : (
         <ScrollView contentContainerStyle={base.container} keyboardShouldPersistTaps="handled">
           <Text style={base.texto}>
-            Quem está sem pasta no Pós-Encontro fica inativo na virada do ano. Marque quem continua ativo mesmo
+            Quem está sem nenhuma pasta (Encontro ou Pós-Encontro) fica inativo na virada do ano. Marque quem continua ativo mesmo
             assim e escreva o motivo. A exceção vale só para este ano.
           </Text>
 
@@ -127,7 +127,7 @@ export default function ServosSemPastaScreen() {
               sem pasta sai delas.
             </Text>
           ) : servos.length === 0 ? (
-            <Text style={[base.texto, styles.centro]}>Todos os servos ativos têm pasta no Pós-Encontro de {ano}.</Text>
+            <Text style={[base.texto, styles.centro]}>Todos os servos ativos têm pasta em {ano}.</Text>
           ) : (
             <>
               <Text style={base.resumo}>
